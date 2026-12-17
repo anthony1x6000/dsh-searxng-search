@@ -34,7 +34,7 @@ jobs:
           node-version: 24
       # Hermetic CLI install (no global bin PATH involved); native builds
       # below are the exact set pnpm gates, approved explicitly.
-      - run: mkdir -p /tmp/dsh-cli && cd /tmp/dsh-cli && pnpm init -y > /dev/null && pnpm add @deepseek-ai/dsh@0.1.5-rc.3 --allow-build @deepseek-ai/dsh-subprocess-local --allow-build @google/genai --allow-build koffi --allow-build node-pty --allow-build protobufjs
+      - run: mkdir -p /tmp/dsh-cli && cd /tmp/dsh-cli && pnpm init -y > /dev/null && pnpm add @deepseek-ai/dsh@0.3.0-rc.2 --allow-build @deepseek-ai/dsh-subprocess-local --allow-build @google/genai --allow-build koffi --allow-build node-pty --allow-build protobufjs
       - run: $DSH plugin --profile ci-searxng add .
       - run: $DSH --profile ci-searxng --dump-config | grep searxng-local
       # Tarball installs only see `files`-whitelisted content: prove the
