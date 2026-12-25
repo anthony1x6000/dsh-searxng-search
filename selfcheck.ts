@@ -27,6 +27,14 @@ assert.deepStrictEqual(
   mapSearxngResponse({ results: [{ url: 'https://a.test/', content: 'one' }, { content: 'dropped' }] }),
   { sources: [{ url: 'https://a.test/', snippet: 'one' }], truncated: false },
 )
+assert.throws(
+  () => mapSearxngResponse({ results: [], unresponsive_engines: [['duckduckgo', 'timeout'], ['bing', 'CAPTCHA']] }),
+  /2 engine\(s\) failed: duckduckgo \(timeout\), bing \(CAPTCHA\)/u,
+)
+assert.deepStrictEqual(
+  mapSearxngResponse({ results: [{ url: 'https://a.test/' }], unresponsive_engines: [['bing', 'timeout']] }),
+  { sources: [{ url: 'https://a.test/' }], truncated: false },
+)
 
 assert.strictEqual(isLocalBaseURL('http://127.0.0.1:8888'), true)
 assert.strictEqual(isLocalBaseURL('http://localhost:8888'), true)
