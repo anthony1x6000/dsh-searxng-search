@@ -199,6 +199,7 @@ export interface SearxngResult {
 /** SearXNG's JSON search response envelope. */
 export interface SearxngResponse {
   results?: SearxngResult[]
+  unresponsive_engines?: Array<[string, string] | string[]>
 }
 
 /**
@@ -233,6 +234,19 @@ export function mapSearxngResponse(response: SearxngResponse): WebSearchResult {
   const sources = (response.results ?? [])
     .map(mapSearxngResult)
     .filter((source): source is WebSearchSource => source !== undefined)
+  if (sources.length === 0 && Array.isArray(response.unresponsive_engines) && response.unresponsive_engines.length > 0) {
+    const failed = response.unresponsive_engines
+      .filter((entry): entry is string[] => Array.isArray(entry) && typeof entry[0] === 'string' && entry[0].length > 0)
+      .map(([engine, reason]) => (typeof reason === 'string' && reason.length > 0 ? `${engine} (${reason})` : engine))
+    if (failed.length > 0) {
+      const shown = failed.slice(0, 8).join(', ')
+      const extra = failed.length > 8 ? ` (+${failed.length - 8} more)` : ''
+      throw new SearxngError(
+        `SearXNG returned 0 results because ${failed.length} engine(s) failed: ${shown}${extra}`,
+        'WEB_PROVIDER_ERROR',
+      )
+    }
+  }
   return { sources, truncated: false }
 }
 
