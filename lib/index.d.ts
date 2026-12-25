@@ -130,6 +130,7 @@ export interface SearxngResult {
 /** SearXNG's JSON search response envelope. */
 export interface SearxngResponse {
     results?: SearxngResult[];
+    unresponsive_engines?: Array<[string, string] | string[]>;
 }
 /**
  * Map one SearXNG result to a normalized source. Entries without a usable
